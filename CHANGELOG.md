@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#10](https://github.com/bijux/ChipCell/pull/10) — validate saved carrier calibration
+
+- Validate fixed-carrier holdover records and compare selected inputs with the supplied C implementation.
+- Record age, device persistence, RF interlocks, and target calibration remain unverified.
+
 ### [#9](https://github.com/bijux/ChipCell/pull/9) — parse uplink MAC metadata
 
 - Extract supported service-data and buffer-status metadata without retaining payload bytes.

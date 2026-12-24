@@ -1,6 +1,7 @@
 use chipcell::lte::random_access::encode_response;
 use chipcell::lte::uplink::parse;
 use chipcell::network::local_dns::respond;
+use chipcell::radio::holdover::{Holdover, LAB_CARRIER_HZ};
 use chipcell::radio::startup::{BootPath, BootRecord};
 use chipcell::radio::timing::{airtime_deadline, before_deadline, reconstruct_half};
 use chipcell::signal::fft::{forward_128, Complex};
@@ -229,6 +230,63 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
             Some(expected.as_str()),
             "uplink fixture {index}: {block:?}"
         );
+    }
+    for case_id in 0..11 {
+        let mut h = Holdover {
+            version: 1,
+            center_hz: LAB_CARRIER_HZ,
+            reserved: 0,
+            reference: record(),
+        };
+        h.reference.offset_tenths_hz = 0;
+        h.reference.tx_offset_hz = 0;
+        match case_id {
+            1 => h.version = 2,
+            2 => h.center_hz -= 1,
+            3 => h.reserved = u32::MAX,
+            4 => h.reference.resource_blocks = 0,
+            5 => h.reference.ports = 0,
+            7 | 8 => {
+                h.reference.offset_tenths_hz = 186_400 + i32::from(case_id == 8);
+                h.reference.tx_offset_hz = 20_000;
+            }
+            9 => {
+                h.reference.offset_tenths_hz = -186_400;
+                h.reference.tx_offset_hz = -20_000;
+            }
+            10 => h.reference.reference_khz = 2_624_600,
+            _ => {}
+        }
+        h.reference.check = h.reference.checksum();
+        if case_id == 6 {
+            h.reference.check ^= 1;
+        }
+        let expected = format!("H {} {}", u8::from(h.is_valid()), h.reference.magic);
+        assert_eq!(
+            lines.next(),
+            Some(expected.as_str()),
+            "holdover case {case_id}"
+        );
+    }
+    for channel in 0..2 {
+        for i in -2000..=2000 {
+            let mut h = Holdover {
+                version: 1,
+                center_hz: LAB_CARRIER_HZ,
+                reserved: 0,
+                reference: record(),
+            };
+            h.reference.reference_khz = if channel == 0 { 2_330_000 } else { 2_624_600 };
+            h.reference.offset_tenths_hz = i * 100;
+            h.reference.tx_offset_hz = (h.reference.offset_tenths_hz / 2000) * 200;
+            h.reference.check = h.reference.checksum();
+            let expected = format!("H {} {}", u8::from(h.is_valid()), h.reference.magic);
+            assert_eq!(
+                lines.next(),
+                Some(expected.as_str()),
+                "holdover channel {channel} input {i}"
+            );
+        }
     }
     assert_eq!(lines.next(), None);
 }
