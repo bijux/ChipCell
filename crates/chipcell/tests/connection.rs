@@ -170,3 +170,16 @@ fn reassembles_two_octet_nas_length() {
     }
     assert_eq!(c.buffered(), &nas);
 }
+
+#[test]
+fn raw_window_can_start_at_an_acknowledged_sequence() {
+    let mut c = Connection::with_sequence(true, 37);
+    assert_eq!(
+        segment(&mut c, 1, &[0x80, 37, 9]),
+        SegmentResult::Complete {
+            nas_length: 0,
+            attach: false
+        }
+    );
+    assert_eq!(c.buffered(), &[9]);
+}

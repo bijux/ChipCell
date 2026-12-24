@@ -53,5 +53,8 @@ int main(void) {
     const uint8_t valid[] = {0x80, 0, 9};
     emit(&poisoned, invalid, sizeof invalid, 2);
     emit(&poisoned, valid, sizeof valid, 1);
+    connection_rx resumed = {.raw = true, .sn = 37};
+    const uint8_t resumed_pdu[] = {0x80, 37, 9};
+    emit(&resumed, resumed_pdu, sizeof resumed_pdu, 1);
     return ferror(stdout) ? 1 : 0;
 }

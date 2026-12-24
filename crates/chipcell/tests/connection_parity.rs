@@ -128,5 +128,10 @@ fn selected_segment_sequences_match_supplied_c() {
     // The source binds the invalid segment's channel; Rust binds only valid input.
     assert_eq!(source, "C 3 0 0 0");
     assert_eq!(actual, "C 2 0 0 1 09");
+    let mut resumed = Connection::with_sequence(true, 37);
+    assert_eq!(
+        lines.next(),
+        Some(observe(&mut resumed, 1, &[0x80, 37, 9]).as_str())
+    );
     assert_eq!(lines.next(), None);
 }

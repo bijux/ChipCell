@@ -31,10 +31,16 @@ pub struct Connection {
 impl Connection {
     /// Starts an empty source-compatible reassembly window.
     pub fn new(raw: bool) -> Self {
+        Self::with_sequence(raw, 0)
+    }
+
+    /// Starts an empty window at a previously acknowledged sequence number.
+    /// The source protocol window does not implement sequence-number wrap.
+    pub fn with_sequence(raw: bool, sequence: u16) -> Self {
         Self {
             data: Zeroizing::new([0; CAPACITY]),
             bytes: 0,
-            sequence: 0,
+            sequence,
             logical_channel: 0,
             nas_length: None,
             raw,
@@ -62,7 +68,8 @@ impl Connection {
     ///
     /// This implements only the source's unsegmented-header RLC subset. A
     /// completed NAS field remains in the buffer until the connection is cleared.
-    /// Clear the connection before starting a separate reassembly window.
+    /// Clear the connection before starting a separate reassembly window or
+    /// retrying after a terminal invalid, gap, or limit result.
     pub fn push(&mut self, sdu: Option<ServiceDataUnit>, mac: &[u8; 7]) -> SegmentResult {
         let Some(sdu) = sdu else {
             return SegmentResult::More;
