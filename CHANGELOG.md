@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#3](https://github.com/bijux/ChipCell/pull/3) — port radio airtime counter arithmetic
+
+- Implement wrap-safe half-frame reconstruction and exclusive deadlines.
+- Validate selected boundary cases and deterministic counter pairs on the host; target timing remains unverified.
+
 ### [#2](https://github.com/bijux/ChipCell/pull/2) — validate Fourier transform properties
 
 - Test the impulse response, complex tone bin, and Parseval energy scaling.
