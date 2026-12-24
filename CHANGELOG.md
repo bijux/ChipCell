@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#5](https://github.com/bijux/ChipCell/pull/5) — encode fixed random access responses
+
+- Encode the laboratory grant and reject out-of-profile parameters in safe Rust.
+- Compare selected cases with the supplied C source; handset interoperability remains unverified.
+
 ### [#4](https://github.com/bijux/ChipCell/pull/4) — verify Rust workspace on supported toolchains
 
 - Run formatting, Clippy, and tests on the minimum supported and stable Rust toolchains.
