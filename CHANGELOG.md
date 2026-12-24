@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#2](https://github.com/bijux/ChipCell/pull/2) — validate Fourier transform properties
+
+- Test the impulse response, complex tone bin, and Parseval energy scaling.
+- The selected host fixtures do not establish ESP32-S31 timing or a general error bound.
+
 ### [#1](https://github.com/bijux/ChipCell/pull/1) — establish the Rust workspace
 
 - Introduce the `chipcell` and `chipcell-dev` crates under GPL-3.0-or-later.
