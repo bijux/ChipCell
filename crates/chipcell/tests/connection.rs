@@ -81,7 +81,12 @@ fn setup_message(nas: &[u8]) -> Vec<u8> {
     push(0, 1);
     push(0, 1);
     push(0, 3);
-    push(nas.len() as u32, 8);
+    if nas.len() < 128 {
+        push(nas.len() as u32, 8);
+    } else {
+        push(0x80 | (nas.len() as u32 >> 8), 8);
+        push((nas.len() & 0xff) as u32, 8);
+    }
     for &byte in nas {
         push(u32::from(byte), 8);
     }
@@ -136,4 +141,32 @@ fn invalid_raw_segment_does_not_bind_the_channel() {
         }
     );
     assert_eq!(c.buffered(), &[9]);
+}
+
+#[test]
+fn reassembles_two_octet_nas_length() {
+    let nas = [0x55; 128];
+    let encoded = setup_message(&nas);
+    let mut c = Connection::new(false);
+    let count = encoded.chunks(4).len();
+    for (sequence, chunk) in encoded.chunks(4).enumerate() {
+        let mut payload = vec![
+            0x80 | if sequence > 0 { 0x10 } else { 0 } | if sequence + 1 < count { 8 } else { 0 },
+            sequence as u8,
+        ];
+        payload.extend_from_slice(chunk);
+        let result = segment(&mut c, 1, &payload);
+        if sequence + 1 == count {
+            assert_eq!(
+                result,
+                SegmentResult::Complete {
+                    nas_length: 128,
+                    attach: false
+                }
+            );
+        } else {
+            assert_eq!(result, SegmentResult::More);
+        }
+    }
+    assert_eq!(c.buffered(), &nas);
 }
