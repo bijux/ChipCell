@@ -5,6 +5,7 @@
 #include "original/airtime.h"
 #include "original/startup.h"
 #include "original/fft128.h"
+#include "original/local_dns.h"
 
 static boot_record record(void) {
     boot_record r = {.magic = BOOT_MAGIC, .khz = 2330000, .pci = 42, .rb = 25,
@@ -55,5 +56,24 @@ int main(void) {
     fft128_init();
     fft128(input, output);
     for (int i = 0; i < 128; ++i) printf("F %.9g %.9g\n", output[i].r, output[i].i);
+    static const uint8_t local[] = "\010chipcell\004test";
+    static const uint8_t upper[] = "\010CHIPCELL\004TEST";
+    static const uint8_t remote[] = "\007example\004test";
+    for (unsigned case_id = 0; case_id < 6; ++case_id) {
+        uint8_t message[80] = {0x12, 0x34, 1, 0, 0, 1};
+        const uint8_t *name = case_id == 1 ? upper : case_id == 2 ? remote : local;
+        unsigned name_len = case_id == 2 ? sizeof remote : sizeof local;
+        memcpy(message + 12, name, name_len);
+        unsigned length = 12 + name_len + 4;
+        message[length - 3] = case_id == 3 ? 28 : 1;
+        message[length - 1] = 1;
+        if (case_id == 4) message[12] = 0xc0;
+        uint8_t before[80];
+        memcpy(before, message, sizeof message);
+        unsigned result = local_answer(message, length, case_id == 5 ? length : sizeof message);
+        printf("D %u %d", result, memcmp(before, message, sizeof message) != 0);
+        for (unsigned i = 0; i < result; ++i) printf(" %02x", message[i]);
+        putchar('\n');
+    }
     return ferror(stdout) ? 1 : 0;
 }

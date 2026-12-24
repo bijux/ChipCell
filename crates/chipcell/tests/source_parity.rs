@@ -1,4 +1,5 @@
 use chipcell::lte::random_access::encode_response;
+use chipcell::network::local_dns::respond;
 use chipcell::radio::startup::{BootPath, BootRecord};
 use chipcell::radio::timing::{airtime_deadline, before_deadline, reconstruct_half};
 use chipcell::signal::fft::{forward_128, Complex};
@@ -63,7 +64,7 @@ fn record() -> BootRecord {
 }
 
 #[test]
-fn supplied_c_source_matches_ported_behaviors_with_documented_exception() {
+fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
     let output = reference_output();
     let mut lines = output.lines();
     for preamble in 0..64_u8 {
@@ -150,6 +151,39 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_exception() {
         let im: f32 = fields[2].parse().unwrap();
         assert!((actual.re - re).abs() < 1.0e-4, "real bin {bin}");
         assert!((actual.im - im).abs() < 1.0e-4, "imaginary bin {bin}");
+    }
+    for case in 0..6 {
+        let name: &[u8] = match case {
+            1 => b"\x08CHIPCELL\x04TEST\0",
+            2 => b"\x07example\x04test\0",
+            _ => b"\x08chipcell\x04test\0",
+        };
+        let mut message = vec![0_u8; 80];
+        message[..6].copy_from_slice(&[0x12, 0x34, 1, 0, 0, 1]);
+        message[12..12 + name.len()].copy_from_slice(name);
+        let length = 12 + name.len() + 4;
+        message[length - 3] = if case == 3 { 28 } else { 1 };
+        message[length - 1] = 1;
+        if case == 4 {
+            message[12] = 0xc0;
+        }
+        let before = message.clone();
+        let capacity = if case == 5 { length } else { message.len() };
+        let result = respond(&mut message[..capacity], length).unwrap_or(0);
+        let rust_changed = message != before;
+        // The C source mutates the header before detecting insufficient capacity;
+        // the Rust responder deliberately leaves the message unchanged.
+        let source_changed = if case == 5 {
+            assert!(!rust_changed);
+            true
+        } else {
+            rust_changed
+        };
+        let mut expected = format!("D {result} {}", u8::from(source_changed));
+        for byte in &message[..result] {
+            expected.push_str(&format!(" {byte:02x}"));
+        }
+        assert_eq!(lines.next(), Some(expected.as_str()), "DNS case {case}");
     }
     assert_eq!(lines.next(), None);
 }
