@@ -4,7 +4,7 @@ Repository changes are recorded by pull request, newest merge first.
 
 ### [#12](https://github.com/bijux/ChipCell/pull/12) — classify LAN ingress to the handset
 
-- Port the fixed pre-NAPT handset destination decision and compare it with the C source on host inputs.
+- Port the fixed pre-NAPT handset destination decision and report incomplete headers separately.
 - IPv4 validation, packet ownership, NAPT, and Ethernet integration remain unimplemented.
 
 ### [#11](https://github.com/bijux/ChipCell/pull/11) — compare FFT across input scales

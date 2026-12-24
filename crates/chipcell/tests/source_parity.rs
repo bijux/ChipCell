@@ -1,6 +1,6 @@
 use chipcell::lte::random_access::encode_response;
 use chipcell::lte::uplink::parse;
-use chipcell::network::ingress::drop_direct_to_handset;
+use chipcell::network::ingress::{classify_handset_destination, IngressDecision};
 use chipcell::network::local_dns::respond;
 use chipcell::radio::holdover::{Holdover, LAB_CARRIER_HZ};
 use chipcell::radio::startup::{BootPath, BootRecord};
@@ -338,7 +338,19 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
         if i % 2 == 0 {
             bytes[16..20].copy_from_slice(&[172, 16, 0, 2]);
         }
-        let dropped = u8::from(drop_direct_to_handset(&bytes[..i % 41]));
+        let length = i % 41;
+        let decision = classify_handset_destination(&bytes[..length]);
+        if length < 20 {
+            assert_eq!(decision, IngressDecision::NeedHeader);
+        }
+        let dropped = match decision {
+            IngressDecision::Drop => 1,
+            IngressDecision::Pass => 0,
+            IngressDecision::NeedHeader => {
+                assert!(length < 20);
+                0 // The source passes an incomplete first segment.
+            }
+        };
         let expected = format!("P {dropped} {dropped}");
         assert_eq!(lines.next(), Some(expected.as_str()), "ingress fixture {i}");
     }
