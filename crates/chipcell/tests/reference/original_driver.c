@@ -66,6 +66,17 @@ int main(void) {
     fft128_init();
     fft128(input, output);
     for (int i = 0; i < 128; ++i) printf("F %.9g %.9g\n", output[i].r, output[i].i);
+    const float scales[] = {0.000001f, 0.001f, 1.0f, 1000.0f, 1000000.0f};
+    for (unsigned shape = 0; shape < 5; ++shape) {
+        for (unsigned scale = 0; scale < sizeof scales / sizeof scales[0]; ++scale) {
+            for (int i = 0; i < 128; ++i) {
+                input[i].r = ((float)((i * 37 + (int)shape * 17) % 101 - 50) / 19.0f) * scales[scale];
+                input[i].i = ((float)((i * 29 + (int)shape * 11) % 97 - 48) / 23.0f) * scales[scale];
+            }
+            fft128(input, output);
+            for (int i = 0; i < 128; ++i) printf("F %.9g %.9g\n", output[i].r, output[i].i);
+        }
+    }
     static const uint8_t local[] = "\010chipcell\004test";
     static const uint8_t upper[] = "\010CHIPCELL\004TEST";
     static const uint8_t remote[] = "\007example\004test";
