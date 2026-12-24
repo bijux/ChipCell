@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#9](https://github.com/bijux/ChipCell/pull/9) — parse uplink MAC metadata
+
+- Extract supported service-data and buffer-status metadata without retaining payload bytes.
+- Compare structured and deterministic host inputs with the supplied C parser; receiver and handset integration remain unverified.
+
 ### [#8](https://github.com/bijux/ChipCell/pull/8) — answer local DNS queries
 
 - Port the fixed laboratory DNS responder and preserve buffers on rejected requests.
