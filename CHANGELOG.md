@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#6](https://github.com/bijux/ChipCell/pull/6) — validate startup calibration records
+
+- Port the single-use startup marker and calibration record checks to Rust.
+- Cell-profile validation and hardware transmit interlocks remain unimplemented.
+
 ### [#5](https://github.com/bijux/ChipCell/pull/5) — encode fixed random access responses
 
 - Encode the laboratory grant and reject out-of-profile parameters in safe Rust.
