@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#8](https://github.com/bijux/ChipCell/pull/8) — answer local DNS queries
+
+- Port the fixed laboratory DNS responder and preserve buffers on rejected requests.
+- Compare six host cases with the supplied C source; gateway integration remains unverified.
+
 ### [#7](https://github.com/bijux/ChipCell/pull/7) — record source parity evidence
 
 - Map the supplied firmware subsystems to Rust implementation status and verification gaps.
