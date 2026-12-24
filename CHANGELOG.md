@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#13](https://github.com/bijux/ChipCell/pull/13) — reassemble control-plane segments
+
+- Reassemble a bounded source-compatible control-plane subset and extract setup-complete NAS data.
+- Compare selected sequences with C and zeroize owned buffers; target and handset behavior remain unverified.
+
 ### [#12](https://github.com/bijux/ChipCell/pull/12) — classify LAN ingress to the handset
 
 - Port the fixed pre-NAPT handset destination decision and report incomplete headers separately.
