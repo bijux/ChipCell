@@ -7,6 +7,7 @@
 #include "original/fft128.h"
 #include "original/local_dns.h"
 #include "original/first_ul.h"
+#include "original/holdover.h"
 
 static boot_record record(void) {
     boot_record r = {.magic = BOOT_MAGIC, .khz = 2330000, .pci = 42, .rb = 25,
@@ -101,6 +102,31 @@ int main(void) {
             block[j] = state >> 24;
         }
         emit_uplink(block);
+    }
+    for (unsigned case_id = 0; case_id < 11; ++case_id) {
+        holdover h = {.version = 1, .center = RF_CENTER_HZ, .reserved = 0, .ref = record()};
+        h.ref.hz10 = 0; h.ref.tx = 0;
+        if (case_id == 1) h.version = 2;
+        if (case_id == 2) h.center--;
+        if (case_id == 3) h.reserved = UINT32_MAX;
+        if (case_id == 4) h.ref.rb = 0;
+        if (case_id == 5) h.ref.ports = 0;
+        if (case_id == 7 || case_id == 8) { h.ref.hz10 = 186400 + (case_id == 8); h.ref.tx = 20000; }
+        if (case_id == 9) { h.ref.hz10 = -186400; h.ref.tx = -20000; }
+        if (case_id == 10) h.ref.khz = 2624600;
+        h.ref.check = boot_check(&h.ref);
+        if (case_id == 6) h.ref.check ^= 1;
+        printf("H %d %" PRIu32 "\n", hold_valid(&h), h.ref.magic);
+    }
+    for (unsigned channel = 0; channel < 2; ++channel) {
+        for (int i = -2000; i <= 2000; ++i) {
+            holdover h = {.version = 1, .center = RF_CENTER_HZ, .reserved = 0, .ref = record()};
+            h.ref.khz = channel ? 2624600 : 2330000;
+            h.ref.hz10 = i * 100;
+            h.ref.tx = (h.ref.hz10 / 2000) * 200;
+            h.ref.check = boot_check(&h.ref);
+            printf("H %d %" PRIu32 "\n", hold_valid(&h), h.ref.magic);
+        }
     }
     return ferror(stdout) ? 1 : 0;
 }
