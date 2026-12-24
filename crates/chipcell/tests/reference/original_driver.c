@@ -6,12 +6,21 @@
 #include "original/startup.h"
 #include "original/fft128.h"
 #include "original/local_dns.h"
+#include "original/first_ul.h"
 
 static boot_record record(void) {
     boot_record r = {.magic = BOOT_MAGIC, .khz = 2330000, .pci = 42, .rb = 25,
                      .ports = 1, .hz10 = -25, .spread10 = 10, .tx = -200};
     r.check = boot_check(&r);
     return r;
+}
+
+static void emit_uplink(const uint8_t block[7]) {
+    first_ul result = {0};
+    int ok = first_ul_parse(block, &result);
+    printf("U %d %u %u %u %u %u %u %u %u\n", ok, result.bsr, result.group,
+           result.index, result.sdu_bytes, result.offset, result.lcid,
+           result.first_amd, result.drb_bsr);
 }
 
 int main(void) {
@@ -74,6 +83,24 @@ int main(void) {
         printf("D %u %d", result, memcmp(before, message, sizeof message) != 0);
         for (unsigned i = 0; i < result; ++i) printf(" %02x", message[i]);
         putchar('\n');
+    }
+    const uint8_t uplink_examples[][7] = {
+        {1, 0x80, 0, 0, 1, 2, 3},
+        {0x3d, 31, 0x4a, 0, 0, 0, 0},
+        {0x3e, 31, 0x82, 0xa0, 0, 0, 0},
+        {0x21, 3, 31, 0x80, 0, 0, 0},
+        {0xc1, 0, 0, 0, 0, 0, 0},
+    };
+    for (unsigned i = 0; i < sizeof uplink_examples / sizeof uplink_examples[0]; ++i)
+        emit_uplink(uplink_examples[i]);
+    state = 0x6d2b79f5u;
+    for (unsigned i = 0; i < 10000; ++i) {
+        uint8_t block[7];
+        for (unsigned j = 0; j < sizeof block; ++j) {
+            state = state * 1664525u + 1013904223u;
+            block[j] = state >> 24;
+        }
+        emit_uplink(block);
     }
     return ferror(stdout) ? 1 : 0;
 }

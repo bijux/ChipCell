@@ -1,4 +1,5 @@
 use chipcell::lte::random_access::encode_response;
+use chipcell::lte::uplink::parse;
 use chipcell::network::local_dns::respond;
 use chipcell::radio::startup::{BootPath, BootRecord};
 use chipcell::radio::timing::{airtime_deadline, before_deadline, reconstruct_half};
@@ -184,6 +185,50 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
             expected.push_str(&format!(" {byte:02x}"));
         }
         assert_eq!(lines.next(), Some(expected.as_str()), "DNS case {case}");
+    }
+    let examples = [
+        [1, 0x80, 0, 0, 1, 2, 3],
+        [0x3d, 31, 0x4a, 0, 0, 0, 0],
+        [0x3e, 31, 0x82, 0xa0, 0, 0, 0],
+        [0x21, 3, 31, 0x80, 0, 0, 0],
+        [0xc1, 0, 0, 0, 0, 0, 0],
+    ];
+    let mut state = 0x6d2b_79f5_u32;
+    for index in 0..10_005 {
+        let block = if index < examples.len() {
+            examples[index]
+        } else {
+            core::array::from_fn(|_| {
+                state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                (state >> 24) as u8
+            })
+        };
+        let actual = parse(&block);
+        let (mut bsr, mut group, mut bsr_index, mut size, mut offset, mut lcid, mut amd, mut drb) =
+            (0, 0, 0, 0, 0, 0, 0, 0);
+        if let Some(metadata) = actual {
+            if let Some(status) = metadata.buffer_status {
+                bsr = 1;
+                group = status.group;
+                bsr_index = status.index;
+                drb = status.data_bearer_index;
+            }
+            if let Some(data) = metadata.service_data {
+                size = data.length;
+                offset = data.offset;
+                lcid = data.logical_channel;
+                amd = u8::from(data.first_amd);
+            }
+        }
+        let expected = format!(
+            "U {} {bsr} {group} {bsr_index} {size} {offset} {lcid} {amd} {drb}",
+            u8::from(actual.is_some())
+        );
+        assert_eq!(
+            lines.next(),
+            Some(expected.as_str()),
+            "uplink fixture {index}: {block:?}"
+        );
     }
     assert_eq!(lines.next(), None);
 }
