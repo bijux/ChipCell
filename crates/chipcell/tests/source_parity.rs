@@ -1,5 +1,6 @@
 use chipcell::lte::random_access::encode_response;
 use chipcell::lte::uplink::parse;
+use chipcell::network::ingress::{classify_handset_destination, IngressDecision};
 use chipcell::network::local_dns::respond;
 use chipcell::radio::holdover::{Holdover, LAB_CARRIER_HZ};
 use chipcell::radio::startup::{BootPath, BootRecord};
@@ -327,6 +328,31 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
                 "holdover channel {channel} input {i}"
             );
         }
+    }
+    let mut state = 0x1234_abcd_u32;
+    for i in 0..10_000 {
+        let mut bytes: [u8; 40] = core::array::from_fn(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 24) as u8
+        });
+        if i % 2 == 0 {
+            bytes[16..20].copy_from_slice(&[172, 16, 0, 2]);
+        }
+        let length = i % 41;
+        let decision = classify_handset_destination(&bytes[..length]);
+        if length < 20 {
+            assert_eq!(decision, IngressDecision::NeedHeader);
+        }
+        let dropped = match decision {
+            IngressDecision::Drop => 1,
+            IngressDecision::Pass => 0,
+            IngressDecision::NeedHeader => {
+                assert!(length < 20);
+                0 // The source passes an incomplete first segment.
+            }
+        };
+        let expected = format!("P {dropped} {dropped}");
+        assert_eq!(lines.next(), Some(expected.as_str()), "ingress fixture {i}");
     }
     assert_eq!(lines.next(), None);
 }
