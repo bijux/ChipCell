@@ -1,0 +1,9 @@
+[package]
+name = "chipcell"
+description = "Portable building blocks for the ChipCell LTE experiment"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false

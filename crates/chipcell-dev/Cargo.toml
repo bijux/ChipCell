@@ -1,0 +1,9 @@
+[package]
+name = "chipcell-dev"
+description = "Development tooling for the ChipCell repository"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
