@@ -154,6 +154,46 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
         assert!((actual.re - re).abs() < 1.0e-4, "real bin {bin}");
         assert!((actual.im - im).abs() < 1.0e-4, "imaginary bin {bin}");
     }
+    for shape in 0..5 {
+        for scale in [0.000_001_f32, 0.001, 1.0, 1000.0, 1_000_000.0] {
+            let input = core::array::from_fn::<_, 128, _>(|i| Complex {
+                re: (((i * 37 + shape * 17) % 101) as f32 - 50.0) / 19.0 * scale,
+                im: (((i * 29 + shape * 11) % 97) as f32 - 48.0) / 23.0 * scale,
+            });
+            let mut actual = input;
+            forward_128(&mut actual);
+            let tolerance = f64::from(scale) * 1.0e-4;
+            for (bin, sample) in actual.iter().enumerate() {
+                let fields: Vec<_> = lines.next().unwrap().split_whitespace().collect();
+                assert_eq!(fields.len(), 3);
+                assert_eq!(fields[0], "F");
+                let reference_re: f64 = fields[1].parse().unwrap();
+                let reference_im: f64 = fields[2].parse().unwrap();
+                assert!(
+                    (f64::from(sample.re) - reference_re).abs() < tolerance,
+                    "C real: shape {shape}, scale {scale}, bin {bin}"
+                );
+                assert!(
+                    (f64::from(sample.im) - reference_im).abs() < tolerance,
+                    "C imaginary: shape {shape}, scale {scale}, bin {bin}"
+                );
+                let (mut direct_re, mut direct_im) = (0.0, 0.0);
+                for (n, x) in input.iter().enumerate() {
+                    let angle = -std::f64::consts::TAU * (bin * n) as f64 / 128.0;
+                    direct_re += f64::from(x.re) * angle.cos() - f64::from(x.im) * angle.sin();
+                    direct_im += f64::from(x.re) * angle.sin() + f64::from(x.im) * angle.cos();
+                }
+                assert!(
+                    (f64::from(sample.re) - direct_re).abs() < tolerance,
+                    "DFT real: shape {shape}, scale {scale}, bin {bin}"
+                );
+                assert!(
+                    (f64::from(sample.im) - direct_im).abs() < tolerance,
+                    "DFT imaginary: shape {shape}, scale {scale}, bin {bin}"
+                );
+            }
+        }
+    }
     for case in 0..6 {
         let name: &[u8] = match case {
             1 => b"\x08CHIPCELL\x04TEST\0",
