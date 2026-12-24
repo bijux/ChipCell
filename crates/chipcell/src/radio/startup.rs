@@ -49,8 +49,9 @@ impl BootRecord {
     ///
     /// `lab` is an input from the caller; this function does not verify RF
     /// shielding, spectrum authorization, or a hardware transmit interlock.
-    /// As in the source, this check does not validate the resource-block
-    /// count, port count, or frequency offset against a selected cell profile.
+    /// Port and resource-block values are restricted to the values accepted
+    /// by the source holdover check. Frequency offset is not qualified
+    /// against a selected cell profile.
     pub fn consume(&mut self, cold: bool, restart: bool, lab: bool) -> BootPath {
         let magic = core::mem::replace(&mut self.magic, 0);
         if cold {
@@ -63,6 +64,8 @@ impl BootRecord {
             || self.tx_offset_hz % 200 != 0
             || !matches!(self.reference_khz, 2_330_000 | 2_624_600)
             || !(0..=503).contains(&self.pci)
+            || !matches!(self.resource_blocks, 6 | 15 | 25 | 50 | 75 | 100)
+            || !matches!(self.ports, 1 | 2)
             || self.spread_tenths_hz < 0
             || self.spread_tenths_hz > self.reference_khz / 500
         {

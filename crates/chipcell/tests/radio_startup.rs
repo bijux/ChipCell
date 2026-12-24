@@ -62,10 +62,13 @@ fn invalid_calibration_fields_stop_even_with_matching_checksum() {
 }
 
 #[test]
-fn source_boot_check_does_not_validate_cell_profile_fields() {
-    let mut record = valid_record();
-    record.resource_blocks = 0;
-    record.ports = 0;
-    record.check = record.checksum();
-    assert_eq!(record.consume(false, true, true), BootPath::Transmit);
+fn invalid_port_or_resource_block_counts_stop() {
+    let mut invalid_blocks = valid_record();
+    invalid_blocks.resource_blocks = 0;
+    let mut invalid_ports = valid_record();
+    invalid_ports.ports = 0;
+    for mut record in [invalid_blocks, invalid_ports] {
+        record.check = record.checksum();
+        assert_eq!(record.consume(false, true, true), BootPath::Stop);
+    }
 }
