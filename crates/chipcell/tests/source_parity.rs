@@ -9,6 +9,15 @@ fn reference_output() -> String {
     let crate_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let repository = crate_root.parent().unwrap().parent().unwrap();
     let reference = crate_root.join("tests/reference");
+    let verification = Command::new("python3")
+        .arg(reference.join("verify.py"))
+        .output()
+        .expect("python3 is required to verify the source fixture");
+    assert!(
+        verification.status.success(),
+        "reference verification failed: {}",
+        String::from_utf8_lossy(&verification.stderr)
+    );
     let output_dir = repository.join("artifacts/source-parity");
     std::fs::create_dir_all(&output_dir).unwrap();
     let executable = output_dir.join(format!("original-{}", std::process::id()));

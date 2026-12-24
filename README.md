@@ -14,6 +14,6 @@ transmission must be confined to an authorized, shielded setup.
 ## Development
 
 Run `make check` for formatting, lint, and tests. Build outputs are kept under
-`artifacts/`. A host C compiler is required for the source comparison tests.
+`artifacts/`. Python 3 and a host C compiler are required for the source comparison tests.
 See the [source parity matrix](docs/source-parity.md) for implementation status
 and evidence, and [NOTICE](NOTICE.md) for source provenance and licensing.

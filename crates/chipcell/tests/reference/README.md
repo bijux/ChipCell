@@ -9,6 +9,8 @@ not necessarily the revision of this ChipCell archive.
 
 The files are GPL-3.0-or-later. The original notice is retained in `original/`;
 its relative links describe the supplied source tree, not this fixture layout.
-`original/SHA256SUMS` records the copied file bytes. `original_driver.c` is a
+`original/SHA256SUMS` records the copied file bytes. The test verifies its
+complete expected inventory and hashes before compiling; this detects fixture
+drift but does not independently authenticate the manifest. `original_driver.c` is a
 host-only comparison harness. The test compiles it with the available C compiler
 and writes its executable under the repository's `artifacts/` directory.

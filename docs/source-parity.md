@@ -33,8 +33,8 @@ states what was exercised, not a guarantee over untested inputs or hardware.
 
 ## Repeating host comparisons
 
-Run `make check` from the repository root with Rust, a C compiler named `cc` (or
-set `CC` to its executable), and the usual C math library available. The
+Run `make check` from the repository root with Rust, Python 3, a C compiler named
+`cc` (or set `CC` to its executable), and the usual C math library available. The
 integration test compiles the recorded C fixture into `artifacts/source-parity/`
 and compares its output with the Rust functions. It does not require a board or
 transmit radio signals. Passing this test does not prove standards compliance,
