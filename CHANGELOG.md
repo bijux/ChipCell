@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#7](https://github.com/bijux/ChipCell/pull/7) — record source parity evidence
+
+- Map the supplied firmware subsystems to Rust implementation status and verification gaps.
+- Compare selected Rust behavior with a recorded copy of the C source; target and end-to-end parity remain unverified.
+
 ### [#6](https://github.com/bijux/ChipCell/pull/6) — validate startup calibration records
 
 - Port the single-use startup marker and calibration record checks to Rust.
