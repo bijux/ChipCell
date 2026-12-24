@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#11](https://github.com/bijux/ChipCell/pull/11) — compare FFT across input scales
+
+- Compare 25 deterministic FFT inputs against the supplied C source and a direct DFT.
+- The finite host sample does not establish target timing or an error bound for all inputs.
+
 ### [#10](https://github.com/bijux/ChipCell/pull/10) — validate saved carrier calibration
 
 - Validate fixed-carrier holdover records and compare selected inputs with the supplied C implementation.
