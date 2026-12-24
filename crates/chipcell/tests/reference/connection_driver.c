@@ -56,5 +56,15 @@ int main(void) {
     connection_rx resumed = {.raw = true, .sn = 37};
     const uint8_t resumed_pdu[] = {0x80, 37, 9};
     emit(&resumed, resumed_pdu, sizeof resumed_pdu, 1);
+    unsigned state = 0xa56b19d3u;
+    for (unsigned i = 0; i < 5000; ++i) {
+        uint8_t payload[6];
+        for (unsigned j = 0; j < sizeof payload; ++j) {
+            state = state * 1664525u + 1013904223u;
+            payload[j] = state >> 24;
+        }
+        connection_rx sample = {.raw = true};
+        emit(&sample, payload, 2 + i % 5, i % 3);
+    }
     return ferror(stdout) ? 1 : 0;
 }

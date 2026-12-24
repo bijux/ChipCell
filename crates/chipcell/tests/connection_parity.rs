@@ -133,5 +133,15 @@ fn selected_segment_sequences_match_supplied_c() {
         lines.next(),
         Some(observe(&mut resumed, 1, &[0x80, 37, 9]).as_str())
     );
+    let mut state = 0xa56b_19d3_u32;
+    for i in 0..5_000 {
+        let payload: [u8; 6] = core::array::from_fn(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 24) as u8
+        });
+        let mut sample = Connection::new(true);
+        let actual = observe(&mut sample, (i % 3) as u8, &payload[..2 + i % 5]);
+        assert_eq!(lines.next(), Some(actual.as_str()), "raw sample {i}");
+    }
     assert_eq!(lines.next(), None);
 }
