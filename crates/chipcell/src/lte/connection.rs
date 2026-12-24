@@ -83,7 +83,6 @@ impl Connection {
         {
             return SegmentResult::Invalid;
         }
-        self.logical_channel = sdu.logical_channel;
         if sdu.length < 3 || p[0] & 0xc4 != 0x80 {
             return SegmentResult::Invalid;
         }
@@ -101,6 +100,7 @@ impl Connection {
         if length > CAPACITY - self.bytes {
             return SegmentResult::Limit;
         }
+        self.logical_channel = sdu.logical_channel;
         self.nas_length = None;
         self.data[self.bytes..self.bytes + length].copy_from_slice(&p[2..]);
         self.bytes += length;

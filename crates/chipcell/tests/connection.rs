@@ -123,3 +123,17 @@ fn reassembles_unaligned_setup_complete_and_extracts_nas() {
     }
     assert_eq!(c.buffered(), &nas);
 }
+
+#[test]
+fn invalid_raw_segment_does_not_bind_the_channel() {
+    let mut c = Connection::new(true);
+    assert_eq!(segment(&mut c, 2, &[0xc0, 0, 1]), SegmentResult::Invalid);
+    assert_eq!(
+        segment(&mut c, 1, &[0x80, 0, 9]),
+        SegmentResult::Complete {
+            nas_length: 0,
+            attach: false
+        }
+    );
+    assert_eq!(c.buffered(), &[9]);
+}
