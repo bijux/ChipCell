@@ -64,3 +64,18 @@ fn rejects_truncated_or_unsupported_queries_without_mutation() {
     assert_eq!(respond(&mut too_short, len + 1), None);
     assert_eq!(too_short, before);
 }
+
+#[test]
+fn single_byte_query_mutations_preserve_rejected_input() {
+    let (original, len) = query(b"\x08chipcell\x04test\0", 1, 64);
+    for index in 0..len {
+        for value in 0..=u8::MAX {
+            let mut packet = original.clone();
+            packet[index] = value;
+            let before = packet.clone();
+            if respond(&mut packet, len).is_none() {
+                assert_eq!(packet, before, "index {index}, value {value}");
+            }
+        }
+    }
+}
