@@ -3,4 +3,5 @@
 
 //! Portable building blocks for ChipCell. Firmware support is not yet implemented.
 
+pub mod radio;
 pub mod signal;
