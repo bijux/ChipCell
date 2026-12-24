@@ -2,6 +2,11 @@
 
 Repository changes are recorded by pull request, newest merge first.
 
+### [#4](https://github.com/bijux/ChipCell/pull/4) — verify Rust workspace on supported toolchains
+
+- Run formatting, Clippy, and tests on the minimum supported and stable Rust toolchains.
+- The repository-owned gate remains in use until the shared standards interface is available and verified.
+
 ### [#3](https://github.com/bijux/ChipCell/pull/3) — port radio airtime counter arithmetic
 
 - Implement wrap-safe half-frame reconstruction and exclusive deadlines.
