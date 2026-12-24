@@ -6,6 +6,6 @@ check: fmt lint test
 fmt:
 	cargo fmt --all -- --check
 lint:
-	cargo clippy --workspace --all-targets -- -D warnings
+	cargo clippy --locked --workspace --all-targets -- -D warnings
 test:
-	cargo test --workspace
+	cargo test --locked --workspace

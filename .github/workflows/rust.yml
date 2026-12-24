@@ -1,0 +1,33 @@
+name: Rust workspace
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Rust ${{ matrix.toolchain }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        toolchain: ['1.88.0', stable]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: ${{ matrix.toolchain }}
+          components: rustfmt, clippy
+      - name: Run workspace gates
+        env:
+          CARGO_HOME: ${{ github.workspace }}/artifacts/cargo/home
+          TMPDIR: ${{ github.workspace }}/artifacts/tmp
+        run: |
+          mkdir -p "$CARGO_HOME" "$TMPDIR"
+          make check
