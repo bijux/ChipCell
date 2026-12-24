@@ -8,3 +8,6 @@ waveform generation to srsRAN 4G. Further source-specific notices and third-part
 licenses must accompany any material incorporated from those sources.
 
 This repository is licensed under GPL-3.0-or-later; see [LICENSE](LICENSE).
+
+The control-plane reassembly uses [zeroize 1.9.2](https://docs.rs/crate/zeroize/1.9.2),
+licensed under Apache-2.0 OR MIT. Its own license terms apply.

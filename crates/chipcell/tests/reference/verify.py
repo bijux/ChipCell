@@ -6,7 +6,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent / "original"
 expected_names = {
-    "rar.h", "airtime.h", "startup.h", "cal.h", "fft128.c", "fft128.h", "NOTICE.md", "local_dns.h", "first_ul.h", "holdover.h", "rf_channel.h", "ip_filter.h"
+    "rar.h", "airtime.h", "startup.h", "cal.h", "fft128.c", "fft128.h", "NOTICE.md", "local_dns.h", "first_ul.h", "holdover.h", "rf_channel.h", "ip_filter.h", "connection.h", "connection.c"
 }
 entries = {}
 for line in (root / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
