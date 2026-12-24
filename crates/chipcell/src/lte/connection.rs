@@ -12,7 +12,14 @@ const CAPACITY: usize = 512;
 pub enum SegmentResult {
     More,
     Duplicate,
-    Complete { nas_length: usize, attach: bool },
+    /// Reassembly completed. Raw mode reports zero NAS length.
+    Complete {
+        /// Length of the extracted NAS field in non-raw mode.
+        nas_length: usize,
+        /// Whether the NAS field has the source's Attach Request shape.
+        /// This is not authentication or authorization.
+        attach: bool,
+    },
     Invalid,
     Gap,
     Limit,
