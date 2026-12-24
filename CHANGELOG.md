@@ -1,0 +1,9 @@
+# Changelog
+
+Repository changes are recorded by pull request, newest merge first.
+
+### [#1](https://github.com/bijux/ChipCell/pull/1) — establish the Rust workspace
+
+- Introduce the `chipcell` and `chipcell-dev` crates under GPL-3.0-or-later.
+- Implement a portable 128-point FFT and compare its output with a direct DFT.
+- Firmware operation and ESP32-S31 timing remain unverified; publication is disabled.
