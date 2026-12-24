@@ -3,6 +3,7 @@
 //! Adapted from the GPL-3.0-or-later ChipCell `main/connection.c`.
 
 use super::uplink::ServiceDataUnit;
+use zeroize::{Zeroize, Zeroizing};
 
 const CAPACITY: usize = 512;
 
@@ -19,7 +20,7 @@ pub enum SegmentResult {
 
 /// One bounded reassembly window. Payload bytes are never formatted or logged.
 pub struct Connection {
-    data: [u8; CAPACITY],
+    data: Zeroizing<[u8; CAPACITY]>,
     bytes: usize,
     sequence: u16,
     logical_channel: u8,
@@ -29,9 +30,9 @@ pub struct Connection {
 
 impl Connection {
     /// Starts an empty source-compatible reassembly window.
-    pub const fn new(raw: bool) -> Self {
+    pub fn new(raw: bool) -> Self {
         Self {
-            data: [0; CAPACITY],
+            data: Zeroizing::new([0; CAPACITY]),
             bytes: 0,
             sequence: 0,
             logical_channel: 0,
@@ -47,9 +48,10 @@ impl Connection {
 
     /// Clears buffered data and sequence state, retaining the configured mode.
     /// The source caller resets the channel separately; this method resets it
-    /// as part of clearing. This does not promise compiler-resistant erasure.
+    /// as part of clearing. The buffer is zeroized on clear and drop; copies
+    /// made by callers or by the compiler require separate consideration.
     pub fn clear(&mut self) {
-        self.data.fill(0);
+        self.data.zeroize();
         self.bytes = 0;
         self.sequence = 0;
         self.logical_channel = 0;
@@ -185,7 +187,7 @@ fn attach_request(mut p: &[u8]) -> bool {
     esm >= 3 && esm <= p.len() - pos - 2
 }
 
-fn unpack(data: &[u8]) -> Option<([u8; CAPACITY], usize, bool)> {
+fn unpack(data: &[u8]) -> Option<(Zeroizing<[u8; CAPACITY]>, usize, bool)> {
     if data.len() < 9 || data[0] != 0 || data[data.len() - 4..] != [0; 4] {
         return None;
     }
@@ -224,7 +226,7 @@ fn unpack(data: &[u8]) -> Option<([u8; CAPACITY], usize, bool)> {
     if length == 0 || length > reader.remaining() / 8 || length > CAPACITY {
         return None;
     }
-    let mut nas = [0; CAPACITY];
+    let mut nas = Zeroizing::new([0; CAPACITY]);
     for byte in &mut nas[..length] {
         *byte = reader.take(8)? as u8;
     }
@@ -238,4 +240,25 @@ fn unpack(data: &[u8]) -> Option<([u8; CAPACITY], usize, bool)> {
     }
     let attach = attach_request(&nas[..length]);
     Some((nas, length, attach))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clear_zeroes_the_owned_buffer_and_resets_metadata() {
+        let mut connection = Connection::new(true);
+        connection.data[0] = 0xaa;
+        connection.data[CAPACITY - 1] = 0xbb;
+        connection.bytes = 1;
+        connection.sequence = 4;
+        connection.logical_channel = 2;
+        connection.clear();
+        assert!(connection.data.iter().all(|byte| *byte == 0));
+        assert_eq!(connection.bytes, 0);
+        assert_eq!(connection.sequence, 0);
+        assert_eq!(connection.logical_channel, 0);
+        assert!(connection.raw);
+    }
 }
