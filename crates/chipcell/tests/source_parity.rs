@@ -1,5 +1,6 @@
 use chipcell::lte::random_access::encode_response;
 use chipcell::lte::uplink::parse;
+use chipcell::network::ingress::drop_direct_to_handset;
 use chipcell::network::local_dns::respond;
 use chipcell::radio::holdover::{Holdover, LAB_CARRIER_HZ};
 use chipcell::radio::startup::{BootPath, BootRecord};
@@ -327,6 +328,19 @@ fn supplied_c_source_matches_ported_behaviors_with_documented_differences() {
                 "holdover channel {channel} input {i}"
             );
         }
+    }
+    let mut state = 0x1234_abcd_u32;
+    for i in 0..10_000 {
+        let mut bytes: [u8; 40] = core::array::from_fn(|_| {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            (state >> 24) as u8
+        });
+        if i % 2 == 0 {
+            bytes[16..20].copy_from_slice(&[172, 16, 0, 2]);
+        }
+        let dropped = u8::from(drop_direct_to_handset(&bytes[..i % 41]));
+        let expected = format!("P {dropped} {dropped}");
+        assert_eq!(lines.next(), Some(expected.as_str()), "ingress fixture {i}");
     }
     assert_eq!(lines.next(), None);
 }

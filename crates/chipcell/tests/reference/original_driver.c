@@ -9,6 +9,12 @@
 #include "original/first_ul.h"
 #include "original/holdover.h"
 
+struct pbuf { unsigned len; void *payload; };
+struct netif { int unused; };
+static unsigned released;
+static void pbuf_free(struct pbuf *p) { (void)p; ++released; }
+#include "original/ip_filter.h"
+
 static boot_record record(void) {
     boot_record r = {.magic = BOOT_MAGIC, .khz = 2330000, .pci = 42, .rb = 25,
                      .ports = 1, .hz10 = -25, .spread10 = 10, .tx = -200};
@@ -138,6 +144,20 @@ int main(void) {
             h.ref.check = boot_check(&h.ref);
             printf("H %d %" PRIu32 "\n", hold_valid(&h), h.ref.magic);
         }
+    }
+    state = 0x1234abcdu;
+    for (unsigned i = 0; i < 10000; ++i) {
+        uint8_t bytes[40];
+        for (unsigned j = 0; j < sizeof bytes; ++j) {
+            state = state * 1664525u + 1013904223u;
+            bytes[j] = state >> 24;
+        }
+        if ((i & 1) == 0) { bytes[16] = 172; bytes[17] = 16; bytes[18] = 0; bytes[19] = 2; }
+        unsigned length = i % 41;
+        struct pbuf p = {.len = length, .payload = bytes};
+        released = 0;
+        int dropped = chipcell_filter(&p, NULL);
+        printf("P %d %u\n", dropped, released);
     }
     return ferror(stdout) ? 1 : 0;
 }
